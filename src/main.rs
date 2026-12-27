@@ -1319,11 +1319,14 @@ fn cmd_boot(cfg: &Cfg) -> i32 {
     let warp = cfg.dest.join("scripts/warp-start.sh");
     if warp.exists() {
         log_msg(cfg, "iniciando pool WARP/Tor...");
-        let status = Command::new("bash")
+        let bash = cfg.prefix.join("bin/bash");
+        let bash = if bash.exists() { bash } else { PathBuf::from("bash") };
+        let status = Command::new(bash)
             .arg(&warp)
             .env("OUC_WARP_DEST", &cfg.dest)
             .env("OUC_WARP_PROXY", &cfg.proxy)
             .env("PATH", cfg.path_env())
+            .env("HOME", &cfg.home)
             .stdin(Stdio::null())
             .status();
         match status {
@@ -1394,6 +1397,12 @@ fn cmd_install_boot(cfg: &Cfg) -> i32 {
 export HOME=\"${{HOME:-/data/data/com.termux/files/home}}\"\n\
 export PREFIX=\"${{PREFIX:-/data/data/com.termux/files/usr}}\"\n\
 export PATH=\"$PREFIX/bin:$HOME/.local/bin:$PATH\"\n\
+if [ -f \"$PREFIX/lib/libtermux-exec-ld-preload.so\" ]; then\n\
+  case \":${{LD_PRELOAD:-}}:\" in\n\
+    *libtermux-exec-ld-preload.so:*) ;;\n\
+    *) export LD_PRELOAD=\"$PREFIX/lib/libtermux-exec-ld-preload.so${{LD_PRELOAD:+:$LD_PRELOAD}}\" ;;\n\
+  esac\n\
+fi\n\
 DEST=\"${{OUC_WARP_DEST:-$HOME/.local/share/opentermuxcode}}\"\n\
 mkdir -p \"$DEST/logs\" 2>/dev/null || true\n\
 ( {exe} boot ) >> \"$DEST/logs/boot.log\" 2>&1 < /dev/null &\n",
