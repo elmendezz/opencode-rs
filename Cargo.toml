@@ -1,0 +1,19 @@
+[package]
+name = "opencode-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Rust CLI wrapper for OpenCode on Termux: Android boot, fail-closed proxy, IP rotation, IP probe and auto-continue"
+license = "MIT"
+repository = "https://github.com/elmendezz/opencode-rs"
+readme = "README.md"
+
+[[bin]]
+name = "opencode-rs"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"
+codegen-units = 1
